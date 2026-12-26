@@ -57,6 +57,7 @@
           استيراد JSON
           <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
         </label>
+        <button onclick="resetDefaults()" class="bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-xs font-bold">استعادة الافتراضي</button>
         <a href="./index.html" class="bg-flame px-4 py-2 rounded-xl text-xs font-bold">واجهة الزبائن</a>
       </div>
     </div>
@@ -123,6 +124,35 @@
     };
     const DEFAULT_PIN = '2009';
 
+    const DEFAULT_MENU = [
+      { id: 's1', cat: 'sandwiches', name: 'ساندويتش شاورما دجاج', price: 350, featured: true, available: true, desc: 'شاورما دجاج متبلة، بطاطا، كولسلو وصلصة ثومية.', img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80' },
+      { id: 's2', cat: 'sandwiches', name: 'ساندويتش كريسبي', price: 400, featured: true, available: true, desc: 'دجاج مقرمش ذهبي، بطاطا، كولسلو وصلصة خاصة.', img: 'https://images.unsplash.com/photo-1561758033-d89a9ad46330?auto=format&fit=crop&w=800&q=80' },
+      { id: 's3', cat: 'sandwiches', name: 'ساندويتش كباب لحم', price: 450, featured: false, available: true, desc: 'كباب لحم مشوي، بطاطا، سلطة وصلصة بيضاء.', img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80' },
+      { id: 's4', cat: 'sandwiches', name: 'ساندويتش شيش طاووق', price: 400, featured: false, available: true, desc: 'قطع طاووق مشوية مع ثومية وبطاطا مقلية.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80' },
+      { id: 's5', cat: 'sandwiches', name: 'ساندويتش فلافل', price: 250, featured: false, available: true, desc: 'فلافل مقرمشة، خضار طازجة، طحينة وبطاطا.', img: 'https://images.unsplash.com/photo-1593001874117-c99c800e3eb7?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p1', cat: 'plates', name: 'شاورما عربي دجاج', price: 700, featured: false, available: true, desc: 'رولات شاورما مقطعة مع بطاطا، ثومية ومخللات.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p2', cat: 'plates', name: 'شاورما عربي لحم', price: 900, featured: false, available: true, desc: 'رولات شاورما لحم مقطعة مع بطاطا وصلصات.', img: 'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p3', cat: 'plates', name: 'أجنحة دجاج مشوية', price: 800, featured: false, available: true, desc: 'أجنحة متبلة ومشوية على الفحم مع بطاطا وصلصة.', img: 'https://images.unsplash.com/photo-1527477396000-e27163b481c2?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p4', cat: 'plates', name: 'صحن كباب دجاج', price: 1200, featured: false, available: true, desc: 'أسياخ كباب دجاج مشوية مع أرز أو بطاطا وسلطة.', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80' },
+      { id: 'p5', cat: 'plates', name: 'صحن كباب لحم', price: 1400, featured: false, available: true, desc: '4 أسياخ كباب لحم مشوية مع بطاطا وسلطة وصلصة.', img: 'https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b1', cat: 'boxes', name: 'بوكس أجنحة لشخصين', price: 1600, featured: false, available: true, desc: 'أجنحة دجاج، أرز، بطاطا، كولسلو وصلصات متنوعة.', img: 'https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b2', cat: 'boxes', name: 'بوكس كريسبي لشخصين', price: 1800, featured: false, available: true, desc: 'قطع كريسبي مقرمشة، أرز، بطاطا، سلطة وصلصات.', img: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b3', cat: 'boxes', name: 'بوكس شاورما لشخصين', price: 1800, featured: false, available: true, desc: 'تشكيلة شاورما عربي مع بطاطا، مخللات وثومية.', img: 'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b4', cat: 'boxes', name: 'بوكس مشاوي لشخصين', price: 1800, featured: true, available: true, desc: 'مشاوي مشكلة (كباب، طاووق، أجنحة) مع أرز وبطاطا.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80' },
+      { id: 'b5', cat: 'boxes', name: 'بوكس فروج مشوي لـ 4 أشخاص', price: 2500, featured: true, available: true, desc: 'فروج كامل مشوي مع أرز، بطاطا، كولسلو وصلصات.', img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80' },
+      { id: 'd1', cat: 'drinks', name: 'ماء معدني', price: 50, featured: false, available: true, desc: 'قارورة ماء معدني باردة.', img: 'https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=800&q=80' },
+      { id: 'd2', cat: 'drinks', name: 'مشروب غازي (حمود / كوكا / فانتا)', price: 100, featured: false, available: true, desc: 'علبة مشروب غازي باردة.', img: 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=800&q=80' }
+    ];
+
+    const DEFAULT_ZONES = [
+      { id: 'ouled_fayet', name: 'أولاد فايت', fee: 200 },
+      { id: 'algiers_west', name: 'دالي إبراهيم / الشراقة / بوشاوي', fee: 350 },
+      { id: 'algiers_all', name: 'باقي بلديات الجزائر العاصمة', fee: 500 },
+      { id: 'blida', name: 'البليدة', fee: 800 },
+      { id: 'tipaza', name: 'تيبازة', fee: 900 },
+      { id: 'boumerdes', name: 'بومرداس', fee: 900 }
+    ];
+
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -141,11 +171,19 @@
     }
 
     function load(key, fb) {
-      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (_) { return fb; }
+      try {
+        const r = localStorage.getItem(key);
+        if (!r) return JSON.parse(JSON.stringify(fb));
+        const parsed = JSON.parse(r);
+        if (Array.isArray(fb) && Array.isArray(parsed) && parsed.length === 0) {
+          return JSON.parse(JSON.stringify(fb));
+        }
+        return parsed;
+      } catch (_) { return JSON.parse(JSON.stringify(fb)); }
     }
 
-    let menu = load(KEYS.menu, []);
-    let zones = load(KEYS.zones, [{ id: 'ouled_fayet', name: 'أولاد فايت', fee: 200 }]);
+    let menu = load(KEYS.menu, DEFAULT_MENU);
+    let zones = load(KEYS.zones, DEFAULT_ZONES);
     let settings = load(KEYS.settings, { whatsapp: '213660850081', phone: '0660850081' });
 
     function unlock() {
@@ -212,6 +250,17 @@
       menu = menu.filter(m => m.id !== id);
       localStorage.setItem(KEYS.menu, JSON.stringify(menu));
       render();
+    }
+
+    function resetDefaults() {
+      menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+      zones = JSON.parse(JSON.stringify(DEFAULT_ZONES));
+      settings = { whatsapp: '213660850081', phone: '0660850081' };
+      localStorage.setItem(KEYS.menu, JSON.stringify(menu));
+      localStorage.setItem(KEYS.zones, JSON.stringify(zones));
+      localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+      render();
+      toast('تمت استعادة الوجبات والمناطق الافتراضية');
     }
 
     function exportJSON() {
