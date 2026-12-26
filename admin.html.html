@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إدارة OK Orient Kebab | بوابة المالك</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            flame: '#d92b2b',
+            crispy: '#f97316',
+            cream: '#fff8f3',
+            charcoal: '#1a1615',
+            muted: '#6b5e58'
+          },
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', sans-serif; background: #fff8f3; color: #1a1615; }
+  </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+  <div id="toast" class="fixed bottom-5 left-5 z-50 hidden bg-charcoal text-white px-4 py-3 rounded-2xl text-sm font-bold shadow-xl"></div>
+
+  <!-- Gate Screen -->
+  <div id="gate" class="max-w-md mx-auto mt-16 bg-white border border-orange-100 rounded-3xl p-7 shadow-lg space-y-4">
+    <div class="text-center">
+      <div class="text-xs font-extrabold text-flame bg-red-50 inline-block px-3 py-1 rounded-full mb-2">بوابة الإدارة الخاصة</div>
+      <h1 class="text-2xl font-black">OK Orient Kebab</h1>
+      <p class="text-xs text-muted mt-1">أدخل رمز مرور المالك لفتح لوحة التحكم</p>
+    </div>
+    <input id="pin-input" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()" class="w-full bg-cream border border-orange-100 focus:border-flame rounded-2xl px-4 py-3 text-center text-xl font-black tracking-widest outline-none" />
+    <p id="pin-err" class="text-xs text-flame font-bold text-center hidden">رمز المرور غير صحيح.</p>
+    <button onclick="unlock()" class="w-full bg-flame hover:opacity-95 text-white py-3.5 rounded-2xl font-black text-sm">دخول اللوحة</button>
+    <a href="./index.html" class="block text-center text-xs font-bold text-muted hover:text-flame">العودة إلى واجهة الزبائن</a>
+  </div>
+
+  <!-- Admin Dashboard -->
+  <div id="dashboard" class="hidden max-w-6xl mx-auto space-y-6">
+    <div class="bg-charcoal text-white rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-black">لوحة إدارة OK Orient Kebab</h1>
+        <p class="text-xs text-white/75 mt-1">ملاحظة: التخزين هنا محلي في هذا المتصفح/الجهاز؛ استخدم تصدير/استيراد JSON للنسخ الاحتياطي.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="exportJSON()" class="bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-xs font-bold">تصدير JSON</button>
+        <label class="bg-white/15 hover:bg-white/25 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+          استيراد JSON
+          <input type="file" accept="application/json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <a href="./index.html" class="bg-flame px-4 py-2 rounded-xl text-xs font-bold">واجهة الزبائن</a>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="bg-white border border-orange-100 rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-black">إعدادات التواصل والرمز</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">واتساب (213...)</label>
+          <input id="cfg-wa" type="text" dir="ltr" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">هاتف الاتصال الاحتياطي</label>
+          <input id="cfg-tel" type="text" dir="ltr" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">رمز الإدارة الجديد</label>
+          <input id="cfg-pin" type="password" autocomplete="new-password" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-bold outline-none" />
+        </div>
+      </div>
+      <button onclick="saveSettings()" class="bg-flame text-white px-6 py-2.5 rounded-xl text-sm font-black">حفظ الإعدادات</button>
+    </div>
+
+    <!-- Delivery Zones -->
+    <div class="bg-white border border-orange-100 rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-black">مناطق وأسعار التوصيل (دج)</h2>
+      <div id="zones-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3 border-t border-orange-100">
+        <input id="zone-name" type="text" placeholder="الولاية / المنطقة" class="sm:col-span-2 bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none" />
+        <div class="flex gap-2">
+          <input id="zone-fee" type="number" min="0" placeholder="السعر" class="w-full bg-cream border border-orange-100 rounded-xl px-4 py-2.5 text-sm font-semibold outline-none" />
+          <button onclick="addZone()" class="bg-charcoal text-white px-4 rounded-xl text-sm font-black">+ إضافة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Meals -->
+    <div class="bg-white border border-orange-100 rounded-3xl p-6 space-y-4">
+      <h2 class="text-lg font-black">إضافة وجبة</h2>
+      <form onsubmit="addMeal(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+        <input id="m-name" type="text" required placeholder="اسم الوجبة" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <select id="m-cat" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-bold outline-none">
+          <option value="sandwiches">الساندويتشات</option>
+          <option value="plates">الأطباق</option>
+          <option value="boxes">البوكسات</option>
+          <option value="drinks">المشروبات</option>
+        </select>
+        <input id="m-price" type="number" min="0" required placeholder="السعر (دج)" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <input id="m-img" type="text" placeholder="رابط الصورة (اختياري)" class="bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <input id="m-desc" type="text" placeholder="وصف مختصر" class="sm:col-span-3 bg-cream border border-orange-100 rounded-xl px-3.5 py-2.5 text-sm font-semibold outline-none" />
+        <button type="submit" class="bg-flame text-white rounded-xl py-2.5 text-sm font-black">حفظ الوجبة</button>
+      </form>
+      <div id="meals-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const PIN_KEY = 'orient_admin_pin';
+    const KEYS = {
+      menu: 'ok_orient_menu_v2',
+      zones: 'ok_orient_zones_v2',
+      settings: 'ok_orient_settings_v2'
+    };
+    const DEFAULT_PIN = '2009';
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getPin() {
+      try {
+        const v = localStorage.getItem(PIN_KEY);
+        if (v && v.trim()) return v.trim();
+        localStorage.setItem(PIN_KEY, DEFAULT_PIN);
+        return DEFAULT_PIN;
+      } catch (_) { return DEFAULT_PIN; }
+    }
+
+    function load(key, fb) {
+      try { const r = localStorage.getItem(key); return r ? JSON.parse(r) : fb; } catch (_) { return fb; }
+    }
+
+    let menu = load(KEYS.menu, []);
+    let zones = load(KEYS.zones, [{ id: 'ouled_fayet', name: 'أولاد فايت', fee: 200 }]);
+    let settings = load(KEYS.settings, { whatsapp: '213660850081', phone: '0660850081' });
+
+    function unlock() {
+      const val = document.getElementById('pin-input').value.trim();
+      if (val && val === getPin()) {
+        document.getElementById('gate').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        render();
+      } else {
+        document.getElementById('pin-err').classList.remove('hidden');
+      }
+    }
+
+    function saveSettings() {
+      const p = document.getElementById('cfg-pin').value.trim();
+      if (!p) return toast('أدخل رمزاً صالحاً');
+      settings = {
+        whatsapp: (document.getElementById('cfg-wa').value || '213660850081').replace(/\D/g, ''),
+        phone: (document.getElementById('cfg-tel').value || '0660850081').trim()
+      };
+      localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+      localStorage.setItem(PIN_KEY, p);
+      toast('تم حفظ الإعدادات');
+    }
+
+    function addZone() {
+      const name = document.getElementById('zone-name').value.trim();
+      const fee = Math.max(0, Number(document.getElementById('zone-fee').value || 0));
+      if (!name) return;
+      zones.push({ id: 'z_' + Date.now(), name, fee });
+      localStorage.setItem(KEYS.zones, JSON.stringify(zones));
+      document.getElementById('zone-name').value = '';
+      document.getElementById('zone-fee').value = '';
+      render();
+      toast('تمت إضافة المنطقة');
+    }
+
+    function deleteZone(i) {
+      if (zones.length <= 1) return;
+      zones.splice(i, 1);
+      localStorage.setItem(KEYS.zones, JSON.stringify(zones));
+      render();
+    }
+
+    function addMeal(e) {
+      e.preventDefault();
+      menu.unshift({
+        id: 'm_' + Date.now(),
+        name: document.getElementById('m-name').value.trim(),
+        cat: document.getElementById('m-cat').value,
+        price: Math.max(0, Number(document.getElementById('m-price').value || 0)),
+        img: document.getElementById('m-img').value.trim() || 'https://placehold.co/600x400/fff8f3/d92b2b?text=OK+Orient+Kebab',
+        desc: document.getElementById('m-desc').value.trim(),
+        featured: false,
+        available: true
+      });
+      localStorage.setItem(KEYS.menu, JSON.stringify(menu));
+      e.target.reset();
+      render();
+      toast('تمت إضافة الوجبة');
+    }
+
+    function deleteMeal(id) {
+      menu = menu.filter(m => m.id !== id);
+      localStorage.setItem(KEYS.menu, JSON.stringify(menu));
+      render();
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ settings, zones, menu }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ok-orient-kebab-backup.json';
+      a.click();
+    }
+
+    function importJSON(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const d = JSON.parse(String(r.result || '{}'));
+          if (Array.isArray(d.menu)) { menu = d.menu; localStorage.setItem(KEYS.menu, JSON.stringify(menu)); }
+          if (Array.isArray(d.zones)) { zones = d.zones; localStorage.setItem(KEYS.zones, JSON.stringify(zones)); }
+          if (d.settings) { settings = d.settings; localStorage.setItem(KEYS.settings, JSON.stringify(settings)); }
+          render();
+          toast('تم الاستيراد');
+        } catch (_) { toast('ملف غير صالح'); }
+      };
+      r.readAsText(f);
+    }
+
+    function render() {
+      document.getElementById('cfg-wa').value = settings.whatsapp || '';
+      document.getElementById('cfg-tel').value = settings.phone || '';
+      document.getElementById('cfg-pin').value = getPin();
+
+      document.getElementById('zones-list').innerHTML = zones.map((z, i) => `
+        <div class="flex items-center justify-between bg-cream border border-orange-100 rounded-2xl p-3 text-sm font-bold">
+          <span>${z.name} — <span class="text-flame">${z.fee} دج</span></span>
+          <button onclick="deleteZone(${i})" class="text-flame text-xs font-black">حذف</button>
+        </div>
+      `).join('');
+
+      document.getElementById('meals-list').innerHTML = menu.map(m => `
+        <div class="flex items-center justify-between bg-cream border border-orange-100 rounded-2xl p-3 text-sm">
+          <div><div class="font-black">${m.name}</div><div class="text-xs text-muted">${m.cat} · ${m.price} دج</div></div>
+          <button onclick="deleteMeal('${m.id}')" class="text-flame text-xs font-black">حذف</button>
+        </div>
+      `).join('');
+    }
+  </script>
+</body>
+</html>
